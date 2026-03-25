@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Borlette Agent - Point de vente</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="agent-pos.css">
+    <style>
+        /* Styles supplémentaires pour le clavier numérique */
+        .numeric-keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 32px;
+        }
+
+        .keypad-btn {
+            background: white;
+            border: none;
+            padding: 20px;
+            font-size: 28px;
+            font-weight: 700;
+            border-radius: 24px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            color: #0f172a;
+            font-family: monospace;
+        }
+
+        .keypad-btn:active {
+            transform: scale(0.95);
+            background: #6366f1;
+            color: white;
+        }
+
+        .keypad-btn.delete {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .keypad-btn.clear {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .selected-number-display {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 24px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .selected-number-display span {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 4px;
+        }
+
+        .quick-amounts {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .quick-amount {
+            background: #e2e8f0;
+            border: none;
+            padding: 12px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-amount:active {
+            transform: scale(0.95);
+            background: #6366f1;
+            color: white;
+        }
+
+        /* Menu rétractable */
+        .menu-toggle {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1001;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            z-index: 1000;
+            transition: left 0.3s ease;
+            box-shadow: 2px 0 20px rgba(0,0,0,0.3);
+            overflow-y: auto;
+            padding-top: 80px;
+        }
+
+        .side-menu.open {
+            left: 0;
+        }
+
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            display: none;
+            backdrop-filter: blur(3px);
+        }
+
+        .menu-overlay.active {
+            display: block;
+        }
+
+        .menu-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 0 15px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            background: rgba(255,255,255,0.05);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            width: 100%;
+        }
+
+        .menu-item i {
+            width: 24px;
+            font-size: 18px;
+            color: #818cf8;
+        }
+
+        .menu-item:hover {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            transform: translateX(5px);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+        }
+
+        .menu-divider {
+            height: 1px;
+            background: rgba(255,255,255,0.1);
+            margin: 15px;
+        }
+
+        .menu-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .menu-header h3 {
+            color: white;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .menu-header p {
+            color: #818cf8;
+            font-size: 12px;
+        }
+
+        .main-content {
+            min-height: 100vh;
+            padding: 20px;
+            transition: margin-left 0.3s ease;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-left: 45px;
+        }
+
+        .page-header h1 {
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 480px) {
+            .numeric-keypad {
+                gap: 10px;
+                padding: 15px;
+            }
+            .keypad-btn {
+                padding: 16px;
+                font-size: 24px;
+            }
+            .selected-number-display span {
+                font-size: 24px;
+            }
+            .quick-amounts {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Bouton menu hamburger -->
+    <button class="menu-toggle" id="menuToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Menu latéral -->
+    <div class="side-menu" id="sideMenu">
+        <div class="menu-header">
+            <i class="fas fa-store" style="font-size: 40px; color: #818cf8;"></i>
+            <h3>Borlette Express</h3>
+            <p>Espace Agent</p>
+        </div>
+        <div class="menu-nav">
+            <button class="menu-item active" data-section="sales">
+                <i class="fas fa-cash-register"></i> Vente de tickets
+            </button>
+            <button class="menu-item" data-section="cancel">
+                <i class="fas fa-ban"></i> Annuler ticket
+            </button>
+            <button class="menu-item" data-section="tickets">
+                <i class="fas fa-ticket-alt"></i> Mes tickets
+            </button>
+            <div class="menu-divider"></div>
+            <button class="menu-item" id="menuLogout">
+                <i class="fas fa-sign-out-alt"></i> Déconnexion
+            </button>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="menu-overlay" id="menuOverlay"></div>
+
+    <!-- Contenu principal -->
+    <div class="main-content">
+        <div class="page-header">
+            <h1 id="pageTitle">Vente de tickets</h1>
+            <div>
+                <div id="agentInfo" class="agent-info" style="text-align:right; color:white;"></div>
+            </div>
+        </div>
+
+        <!-- Section Vente -->
+        <div id="salesSection" class="content-section active">
+            <!-- Statistiques -->
+            <div class="stats-bar">
+                <div class="stat-box"><div class="stat-label">💰 Ventes</div><div class="stat-value" id="statSales">0 GDS</div></div>
+                <div class="stat-box"><div class="stat-label">🏆 Gains</div><div class="stat-value" id="statWins">0 GDS</div></div>
+                <div class="stat-box"><div class="stat-label">📈 Bénéfice</div><div class="stat-value" id="statProfit">0 GDS</div></div>
+                <div class="stat-box"><div class="stat-label">💵 Commission</div><div class="stat-value" id="statCommission">0 GDS</div></div>
+            </div>
+
+            <div id="blockedAlert" style="display:none; background:#fee2e2; padding:12px; border-radius:20px; margin-bottom:15px; color:#991b1b;">⚠️ Votre POS est bloqué</div>
+
+            <div class="card">
+                <h3><i class="fas fa-dice"></i> Saisie des numéros</h3>
+                <div class="selected-number-display"><i class="fas fa-hashtag"></i> Numéro: <span id="currentNumberDisplay">---</span></div>
+                <input type="hidden" id="inputNumber" value="">
+                
+                <div class="numeric-keypad">
+                    <button class="keypad-btn" data-digit="1">1</button>
+                    <button class="keypad-btn" data-digit="2">2</button>
+                    <button class="keypad-btn" data-digit="3">3</button>
+                    <button class="keypad-btn" data-digit="4">4</button>
+                    <button class="keypad-btn" data-digit="5">5</button>
+                    <button class="keypad-btn" data-digit="6">6</button>
+                    <button class="keypad-btn" data-digit="7">7</button>
+                    <button class="keypad-btn" data-digit="8">8</button>
+                    <button class="keypad-btn" data-digit="9">9</button>
+                    <button class="keypad-btn" data-digit="0">0</button>
+                    <button class="keypad-btn delete" id="deleteDigitBtn"><i class="fas fa-backspace"></i> Effacer</button>
+                    <button class="keypad-btn clear" id="clearNumberBtn"><i class="fas fa-times"></i> Annuler</button>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group"><label>💰 Montant (GDS)</label><input type="number" id="inputAmount" value="10" min="10" step="10"></div>
+                    <div class="form-group"><label>🎲 Type de jeu</label>
+                        <select id="inputType">
+                            <option value="borlette">Borlette (Boul) - 2 chiffres</option>
+                            <option value="lotto3">Lotto 3 - 3 chiffres</option>
+                            <option value="mariage">Mariage - 4 chiffres</option>
+                            <option value="lotto4">Lotto 4 - 4 chiffres</option>
+                            <option value="lotto5">Lotto 5 - 5 chiffres</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="quick-amounts">
+                    <button class="quick-amount" data-amount="10">10 GDS</button>
+                    <button class="quick-amount" data-amount="20">20 GDS</button>
+                    <button class="quick-amount" data-amount="50">50 GDS</button>
+                    <button class="quick-amount" data-amount="100">100 GDS</button>
+                    <button class="quick-amount" data-amount="200">200 GDS</button>
+                    <button class="quick-amount" data-amount="500">500 GDS</button>
+                    <button class="quick-amount" data-amount="1000">1000 GDS</button>
+                    <button class="quick-amount" data-amount="5000">5000 GDS</button>
+                </div>
+                
+                <button class="add-btn" id="addNumberBtn"><i class="fas fa-plus-circle"></i> AJOUTER CE NUMÉRO</button>
+                
+                <div class="selected-numbers">
+                    <h4>📋 Numéros sélectionnés :</h4>
+                    <div id="itemsList" class="items-list"></div>
+                    <div class="total-row"><strong>TOTAL :</strong> <span id="totalAmount" class="total-amount">0 GDS</span></div>
+                </div>
+                
+                <div class="form-group"><label>📅 Tirage</label>
+                    <select id="drawingName">
+                        <option>New York Midday</option><option>New York Night</option><option>Florida Midday</option>
+                        <option>Florida Night</option><option>GA Midday</option><option>GA Evening</option>
+                        <option>GA Night</option><option>TN Morning</option><option>TN Evening</option>
+                    </select>
+                </div>
+                
+                <div class="form-group"><label>📝 Notes</label><input type="text" id="ticketNotes" placeholder="Ex: Client Jean"></div>
+                
+                <div class="action-buttons">
+                    <button class="print-btn" id="printTicketBtn"><i class="fas fa-print"></i> IMPRIMER LE TICKET</button>
+                    <button class="cancel-sale-btn" id="clearItemsBtn"><i class="fas fa-trash"></i> Annuler la vente</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Annulation -->
+        <div id="cancelSection" class="content-section">
+            <div class="card">
+                <h3><i class="fas fa-ban"></i> Annuler un ticket</h3>
+                <div class="form-group"><label>Numéro du ticket</label><input type="text" id="cancelTicketId" placeholder="Ex: TKT-20250324-143022"></div>
+                <div class="form-group"><label>Motif d'annulation</label><input type="text" id="cancelReason" placeholder="Motif (optionnel)"></div>
+                <button class="cancel-ticket-btn" id="cancelTicketBtn"><i class="fas fa-ban"></i> Annuler ce ticket</button>
+                <div id="cancelResult" class="cancel-result"></div>
+            </div>
+        </div>
+
+        <!-- Section Tickets -->
+        <div id="ticketsSection" class="content-section">
+            <div class="card">
+                <h3><i class="fas fa-ticket-alt"></i> Mes tickets</h3>
+                <div class="ticket-tabs">
+                    <button class="tab-btn active" data-tab="all">📋 Tous</button>
+                    <button class="tab-btn" data-tab="winners">🏆 Gagnants</button>
+                    <button class="tab-btn" data-tab="cancelled">🗑️ Annulés</button>
+                </div>
+                <div id="ticketsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="agent.js"></script>
+    <script>
+        // ==================== VARIABLES CLAVIER ====================
+        let currentNumber = '';
+        
+        // ==================== FONCTIONS CLAVIER ====================
+        function addDigit(digit) {
+            const type = document.getElementById('inputType').value;
+            let maxLength = 2;
+            switch(type) {
+                case 'borlette': maxLength = 2; break;
+                case 'lotto3': maxLength = 3; break;
+                case 'mariage': maxLength = 4; break;
+                case 'lotto4': maxLength = 4; break;
+                case 'lotto5': maxLength = 5; break;
+            }
+            if (currentNumber.length < maxLength) {
+                currentNumber += digit;
+                updateNumberDisplay();
+            } else {
+                alert(`Maximum ${maxLength} chiffres pour ce type de jeu`);
+            }
+        }
+        
+        function deleteDigit() {
+            currentNumber = currentNumber.slice(0, -1);
+            updateNumberDisplay();
+        }
+        
+        function clearNumber() {
+            currentNumber = '';
+            updateNumberDisplay();
+        }
+        
+        function updateNumberDisplay() {
+            const display = document.getElementById('currentNumberDisplay');
+            const hiddenInput = document.getElementById('inputNumber');
+            if (currentNumber === '') {
+                display.textContent = '---';
+                hiddenInput.value = '';
+            } else {
+                let formatted = currentNumber;
+                const type = document.getElementById('inputType').value;
+                if (type === 'mariage' || type === 'lotto4') {
+                    if (formatted.length === 2) formatted = formatted + '-??';
+                    else if (formatted.length === 3) formatted = formatted.slice(0,2) + '-' + formatted[2] + '?';
+                    else if (formatted.length === 4) formatted = formatted.slice(0,2) + '-' + formatted.slice(2);
+                } else if (type === 'lotto5') {
+                    if (formatted.length === 3) formatted = formatted + '-??';
+                    else if (formatted.length === 4) formatted = formatted.slice(0,3) + '-' + formatted[3] + '?';
+                    else if (formatted.length === 5) formatted = formatted.slice(0,3) + '-' + formatted.slice(3);
+                }
+                display.textContent = formatted;
+                hiddenInput.value = currentNumber;
+            }
+        }
+        
+        function setQuickAmount(amount) {
+            document.getElementById('inputAmount').value = amount;
+            const btn = event.target;
+            btn.style.transform = 'scale(0.95)';
+            setTimeout(() => btn.style.transform = '', 150);
+        }
+        
+        function addNumberFromKeypad() {
+            const number = document.getElementById('inputNumber').value;
+            const amount = document.getElementById('inputAmount').value;
+            const type = document.getElementById('inputType').value;
+            
+            if (!number) {
+                alert('Veuillez saisir un numéro');
+                return;
+            }
+            
+            let expectedLength = 2;
+            switch(type) {
+                case 'borlette': expectedLength = 2; break;
+                case 'lotto3': expectedLength = 3; break;
+                case 'mariage': 
+                case 'lotto4': expectedLength = 4; break;
+                case 'lotto5': expectedLength = 5; break;
+            }
+            
+            if (number.length !== expectedLength) {
+                alert(`Le numéro doit avoir ${expectedLength} chiffres pour ce type de jeu`);
+                return;
+            }
+            
+            const amountValue = parseFloat(amount);
+            if (isNaN(amountValue) || amountValue < 10) {
+                alert('Montant minimum: 10 GDS');
+                return;
+            }
+            
+            if (typeof window.addNumberWithValues === 'function') {
+                window.addNumberWithValues(number, amount, type);
+                // Réinitialiser le clavier
+                currentNumber = '';
+                updateNumberDisplay();
+            } else {
+                console.error('addNumberWithValues not found');
+                alert('Erreur technique, veuillez recharger la page');
+            }
+        }
+        
+        // ==================== GESTION DU MENU ====================
+        const menuToggle = document.getElementById('menuToggle');
+        const sideMenu = document.getElementById('sideMenu');
+        const menuOverlay = document.getElementById('menuOverlay');
+        const menuItems = document.querySelectorAll('.menu-item[data-section]');
+        const sections = document.querySelectorAll('.content-section');
+        const pageTitle = document.getElementById('pageTitle');
+        
+        function toggleMenu() {
+            sideMenu.classList.toggle('open');
+            menuOverlay.classList.toggle('active');
+        }
+        
+        function closeMenu() {
+            sideMenu.classList.remove('open');
+            menuOverlay.classList.remove('active');
+        }
+        
+        function showSection(sectionId, title) {
+            sections.forEach(s => s.classList.remove('active'));
+            document.getElementById(`${sectionId}Section`).classList.add('active');
+            pageTitle.textContent = title;
+            
+            menuItems.forEach(item => {
+                if (item.dataset.section === sectionId) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+            
+            closeMenu();
+            
+            // Recharger les données selon la section
+            if (sectionId === 'tickets' && typeof window.loadTickets === 'function') {
+                window.loadTickets();
+            }
+            if (sectionId === 'sales' && typeof window.loadAgentStats === 'function') {
+                window.loadAgentStats();
+            }
+        }
+        
+        menuToggle.addEventListener('click', toggleMenu);
+        menuOverlay.addEventListener('click', closeMenu);
+        
+        menuItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const section = item.dataset.section;
+                const titles = { sales: 'Vente de tickets', cancel: 'Annuler ticket', tickets: 'Mes tickets' };
+                showSection(section, titles[section]);
+            });
+        });
+        
+        document.getElementById('menuLogout').addEventListener('click', () => {
+            if (typeof window.agentLogout === 'function') {
+                window.agentLogout();
+            }
+        });
+        
+        // ==================== ÉVÉNEMENTS CLAVIER ====================
+        document.querySelectorAll('.keypad-btn[data-digit]').forEach(btn => {
+            btn.addEventListener('click', () => addDigit(btn.dataset.digit));
+        });
+        document.getElementById('deleteDigitBtn').addEventListener('click', deleteDigit);
+        document.getElementById('clearNumberBtn').addEventListener('click', clearNumber);
+        
+        document.querySelectorAll('.quick-amount').forEach(btn => {
+            btn.addEventListener('click', () => setQuickAmount(parseInt(btn.dataset.amount)));
+        });
+        
+        document.getElementById('addNumberBtn').addEventListener('click', addNumberFromKeypad);
+        document.getElementById('clearItemsBtn').addEventListener('click', () => {
+            if (typeof window.clearItems === 'function') window.clearItems();
+        });
+        document.getElementById('printTicketBtn').addEventListener('click', () => {
+            if (typeof window.printTicket === 'function') window.printTicket();
+        });
+        document.getElementById('cancelTicketBtn').addEventListener('click', () => {
+            if (typeof window.cancelTicket === 'function') window.cancelTicket();
+        });
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const tab = btn.dataset.tab;
+                if (typeof window.showTicketTab === 'function') {
+                    window.showTicketTab(tab);
+                }
+            });
+        });
+        
+        // ==================== CHANGEMENT DE TYPE DE JEU ====================
+        document.getElementById('inputType').addEventListener('change', function() {
+            const type = this.value;
+            let maxLength = 2;
+            switch(type) {
+                case 'borlette': maxLength = 2; break;
+                case 'lotto3': maxLength = 3; break;
+                case 'mariage': 
+                case 'lotto4': maxLength = 4; break;
+                case 'lotto5': maxLength = 5; break;
+            }
+            if (currentNumber.length > maxLength) {
+                currentNumber = currentNumber.slice(0, maxLength);
+                updateNumberDisplay();
+            } else {
+                updateNumberDisplay();
+            }
+        });
+        
+        // ==================== EXPORTER LES FONCTIONS POUR agent.js ====================
+        window.updateNumberDisplay = updateNumberDisplay;
+        window.resetCurrentNumber = function() {
+            currentNumber = '';
+            updateNumberDisplay();
+        };
+        
+        // Exposer les fonctions du clavier
+        window.addDigit = addDigit;
+        window.deleteDigit = deleteDigit;
+        window.clearNumber = clearNumber;
+        window.setQuickAmount = setQuickAmount;
+        window.addNumberFromKeypad = addNumberFromKeypad;
+    </script>
+</body>
+</html>

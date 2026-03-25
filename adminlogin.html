@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - Connexion</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+        }
+        
+        .back-home {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 40px;
+            transition: all 0.3s;
+        }
+        
+        .back-home:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateX(-5px);
+        }
+        
+        .admin-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-home">
+        <i class="fas fa-arrow-left"></i> Retour à l'accueil
+    </a>
+    
+    <div class="login-container">
+        <div class="login-box">
+            <div class="admin-badge">
+                <i class="fas fa-crown"></i> ESPACE ADMIN
+            </div>
+            <h1>Administration</h1>
+            <p>Système de gestion intégré</p>
+            
+            <div class="form-group">
+                <i class="fas fa-user"></i>
+                <input type="text" id="username" placeholder="Identifiant administrateur">
+            </div>
+            
+            <div class="form-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="password" placeholder="Mot de passe">
+            </div>
+            
+            <button id="adminLoginBtn" onclick="adminLogin()">
+                <i class="fas fa-sign-in-alt"></i> SE CONNECTER
+            </button>
+            
+            <div id="loginError" class="error"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { loginUser } from './supabase-client.js';
+        
+        window.adminLogin = async function() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const loginError = document.getElementById('loginError');
+            
+            if (!username || !password) {
+                loginError.textContent = 'Veuillez entrer votre identifiant et mot de passe';
+                loginError.style.display = 'block';
+                return;
+            }
+            
+            loginError.style.display = 'none';
+            
+            try {
+                const user = await loginUser(username, password);
+                
+                if (user && user.is_admin) {
+                    // Stocker les infos de session
+                    sessionStorage.setItem('adminUser', JSON.stringify({
+                        id: user.id,
+                        username: user.username,
+                        name: user.name,
+                        is_admin: user.is_admin
+                    }));
+                    
+                    // Rediriger vers le dashboard
+                    window.location.href = 'admindashboard.html';
+                } else {
+                    loginError.textContent = 'Accès non autorisé. Identifiants incorrects.';
+                    loginError.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                loginError.textContent = 'Erreur de connexion: ' + error.message;
+                loginError.style.display = 'block';
+            }
+        };
+    </script>
+</body>
+</html>

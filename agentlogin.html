@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Agent Borlette - Connexion</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+        }
+        
+        .back-home {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 40px;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+        
+        .back-home:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateX(-5px);
+        }
+        
+        .agent-badge {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        
+        .demo-credentials {
+            margin-top: 20px;
+            padding: 12px;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 12px;
+            font-size: 12px;
+            text-align: left;
+        }
+        
+        .demo-credentials p {
+            margin: 5px 0;
+            color: #64748b;
+        }
+        
+        .demo-credentials strong {
+            color: #6366f1;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-home">
+        <i class="fas fa-arrow-left"></i> Retour à l'accueil
+    </a>
+    
+    <div class="login-container">
+        <div class="login-box">
+            <div class="agent-badge">
+                <i class="fas fa-store"></i> ESPACE AGENT
+            </div>
+            <h1>Borlette POS</h1>
+            <p>Agent de vente</p>
+            
+            <div class="form-group">
+                <i class="fas fa-user"></i>
+                <input type="text" id="username" placeholder="Code agent (ex: TB01, TB99)" autocomplete="off">
+            </div>
+            
+            <div class="form-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="password" placeholder="Mot de passe">
+            </div>
+            
+            <button id="loginBtn" onclick="agentLogin()">
+                <i class="fas fa-sign-in-alt"></i> SE CONNECTER
+            </button>
+            
+            <div id="errorMsg" class="error"></div>
+            
+            <div class="demo-credentials">
+                <p><i class="fas fa-info-circle"></i> <strong>Informations de démonstration:</strong></p>
+                <p>📝 <strong>Code agent:</strong> TB01 | <strong>Mot de passe:</strong> 1234</p>
+                <p>📝 <strong>Code agent:</strong> TC01 | <strong>Mot de passe:</strong> 1234</p>
+                <p><small>Contactez l'administrateur pour obtenir vos identifiants</small></p>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { loginUser } from './supabase-client.js';
+        
+        window.agentLogin = async function() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMsg');
+            const loginBtn = document.getElementById('loginBtn');
+            
+            // Réinitialiser l'erreur
+            errorMsg.style.display = 'none';
+            errorMsg.textContent = '';
+            
+            // Validation des champs
+            if (!username || !password) {
+                errorMsg.textContent = 'Veuillez entrer votre code agent et mot de passe';
+                errorMsg.style.display = 'block';
+                return;
+            }
+            
+            // Désactiver le bouton pendant la requête
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connexion en cours...';
+            
+            try {
+                const user = await loginUser(username, password);
+                
+                if (user && !user.is_admin) {
+                    // Vérifier si l'agent est bloqué
+                    if (user.is_blocked) {
+                        errorMsg.textContent = '⚠️ Votre compte est bloqué. Contactez l\'administrateur.';
+                        errorMsg.style.display = 'block';
+                        loginBtn.disabled = false;
+                        loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> SE CONNECTER';
+                        return;
+                    }
+                    
+                    // Stocker toutes les infos de session (incluant les limites)
+                    sessionStorage.setItem('agentUser', JSON.stringify({
+                        id: user.id,
+                        username: user.username,
+                        name: user.name,
+                        agent_name: user.agent_name || user.username,
+                        zone: user.zone,
+                        commission_rate: user.commission_rate,
+                        type: user.type,
+                        sale_limit: user.sale_limit || 0,
+                        pay_limit: user.pay_limit || 0,
+                        total_sales: user.total_sales || 0,
+                        is_blocked: user.is_blocked || false
+                    }));
+                    
+                    // Rediriger vers l'interface POS
+                    window.location.href = 'agentpos.html';
+                } else if (user && user.is_admin) {
+                    errorMsg.textContent = 'Cet espace est réservé aux agents. Utilisez l\'espace administrateur.';
+                    errorMsg.style.display = 'block';
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> SE CONNECTER';
+                } else {
+                    errorMsg.textContent = 'Code agent ou mot de passe incorrect';
+                    errorMsg.style.display = 'block';
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> SE CONNECTER';
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                errorMsg.textContent = 'Erreur de connexion: ' + (error.message || 'Vérifiez votre connexion internet');
+                errorMsg.style.display = 'block';
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> SE CONNECTER';
+            }
+        };
+        
+        // Ajouter l'événement Enter pour soumettre le formulaire
+        document.getElementById('username').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                agentLogin();
+            }
+        });
+        
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                agentLogin();
+            }
+        });
+        
+        // Focus automatique sur le champ username
+        document.getElementById('username').focus();
+    </script>
+</body>
+</html>

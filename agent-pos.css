@@ -1,0 +1,617 @@
+/* ==================== AGENT POS - STYLE SMARTPHONE ==================== */
+/* Ce fichier est dédié à l'interface agent (agentpos.html) uniquement */
+
+/* Reset spécifique pour agent */
+.agent-pos-page {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 0;
+    margin: 0;
+}
+
+/* Conteneur principal */
+.app-page {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 12px;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* Header Agent - Grand et visible */
+.app-page .header {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(10px);
+    padding: 16px 20px;
+    border-radius: 28px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.app-page .header h2 {
+    font-size: 20px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #6366f1 0%, #ec489a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin: 0;
+}
+
+.agent-info {
+    background: rgba(99, 102, 241, 0.1);
+    padding: 8px 16px;
+    border-radius: 40px;
+    text-align: center;
+}
+
+.agent-info strong {
+    color: #6366f1;
+    font-size: 14px;
+    display: block;
+}
+
+.agent-info small {
+    color: #64748b;
+    font-size: 11px;
+}
+
+/* Bouton déconnexion */
+.logout-btn {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #ef4444;
+    padding: 8px 16px;
+    border-radius: 40px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.logout-btn:hover {
+    background: #ef4444;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* Alerte blocage */
+#blockedAlert {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    color: #991b1b;
+    padding: 14px 16px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    border-left: 5px solid #ef4444;
+    font-weight: 600;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* Statistiques Agent - Grands chiffres */
+.stats-bar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat-box {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 16px 12px;
+    border-radius: 24px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.stat-box:active {
+    transform: scale(0.98);
+}
+
+.stat-label {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 500;
+}
+
+.stat-box .stat-value {
+    font-size: 24px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #6366f1 0%, #ec489a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Cartes principales */
+.app-page .card {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(10px);
+    border-radius: 28px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: transform 0.2s ease;
+}
+
+.app-page .card:active {
+    transform: scale(0.99);
+}
+
+.app-page .card h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.app-page .card h3 i {
+    color: #6366f1;
+    font-size: 20px;
+}
+
+/* Formulaire - Grands champs tactiles */
+.form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.form-group {
+    margin-bottom: 0;
+    width: 100%;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #0f172a;
+    font-size: 13px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 20px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    background: white;
+    font-family: inherit;
+    -webkit-appearance: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    transform: translateY(-1px);
+}
+
+/* Bouton Ajouter - Grand et visible */
+.add-btn {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 40px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.add-btn:active {
+    transform: scale(0.97);
+}
+
+/* Numéros sélectionnés */
+.selected-numbers {
+    background: #f1f5f9;
+    border-radius: 24px;
+    padding: 16px;
+    margin: 16px 0;
+}
+
+.selected-numbers h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 12px;
+}
+
+.items-list {
+    max-height: 250px;
+    overflow-y: auto;
+    margin: 10px 0;
+}
+
+.item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: white;
+    margin: 8px 0;
+    border-radius: 16px;
+    border-left: 4px solid #6366f1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.item-row strong {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.item-row small {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.item-row .remove-item {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.item-row .remove-item:active {
+    transform: scale(0.95);
+}
+
+/* Total */
+.total-row {
+    text-align: right;
+    padding-top: 14px;
+    border-top: 2px solid #e2e8f0;
+    margin-top: 14px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.total-amount {
+    color: #10b981;
+    font-size: 24px;
+    font-weight: 800;
+    margin-left: 8px;
+}
+
+/* Boutons d'action */
+.action-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+    flex-direction: column;
+}
+
+.print-btn,
+.cancel-sale-btn {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.print-btn {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.cancel-sale-btn {
+    background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+    color: white;
+}
+
+.print-btn:active,
+.cancel-sale-btn:active {
+    transform: scale(0.97);
+}
+
+/* Annulation de ticket */
+.cancel-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.cancel-form input {
+    padding: 14px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 20px;
+    font-size: 16px;
+}
+
+.cancel-ticket-btn {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    padding: 14px;
+    border: none;
+    border-radius: 40px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.cancel-result {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 20px;
+    display: none;
+}
+
+.cancel-result.success {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    color: #065f46;
+    display: block;
+}
+
+.cancel-result.error {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    color: #991b1b;
+    display: block;
+}
+
+/* Tickets tabs */
+.ticket-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    background: #f1f5f9;
+    padding: 6px;
+    border-radius: 60px;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 12px 8px;
+    background: transparent;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.tab-btn.active {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: white;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+
+/* Ticket items */
+.ticket-item {
+    background: white;
+    padding: 14px;
+    margin: 12px 0;
+    border-radius: 20px;
+    border-left: 5px solid #6366f1;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.ticket-item.winner {
+    border-left-color: #10b981;
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+}
+
+.ticket-item.cancelled {
+    border-left-color: #ef4444;
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    opacity: 0.8;
+}
+
+.ticket-item strong {
+    font-size: 14px;
+    color: #0f172a;
+}
+
+.ticket-item div {
+    font-size: 13px;
+    margin: 4px 0;
+}
+
+/* Badges */
+.winner-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 40px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 10px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    animation: pulse 2s infinite;
+}
+
+.cancelled-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 40px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 10px;
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.9; transform: scale(1.02); }
+}
+
+/* Responsive pour très petits écrans */
+@media (max-width: 480px) {
+    .app-page {
+        padding: 8px;
+    }
+    
+    .app-page .header {
+        padding: 12px 16px;
+        border-radius: 24px;
+    }
+    
+    .app-page .header h2 {
+        font-size: 16px;
+    }
+    
+    .stats-bar {
+        gap: 8px;
+    }
+    
+    .stat-box {
+        padding: 12px 8px;
+    }
+    
+    .stat-box .stat-value {
+        font-size: 20px;
+    }
+    
+    .app-page .card {
+        padding: 16px;
+        border-radius: 24px;
+    }
+    
+    .form-group input,
+    .form-group select {
+        padding: 12px 14px;
+        font-size: 15px;
+    }
+    
+    .add-btn,
+    .print-btn,
+    .cancel-sale-btn,
+    .cancel-ticket-btn {
+        padding: 12px;
+        font-size: 15px;
+    }
+    
+    .total-amount {
+        font-size: 20px;
+    }
+    
+    .ticket-tabs {
+        padding: 4px;
+    }
+    
+    .tab-btn {
+        padding: 10px 6px;
+        font-size: 12px;
+    }
+}
+
+/* Animation d'entrée */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.app-page .card {
+    animation: slideUp 0.4s ease-out;
+}
+
+/* Optimisation pour le tactile - suppression du highlight */
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Scrollbar personnalisée */
+.items-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.items-list::-webkit-scrollbar-track {
+    background: #e2e8f0;
+    border-radius: 10px;
+}
+
+.items-list::-webkit-scrollbar-thumb {
+    background: #6366f1;
+    border-radius: 10px;
+}
+
+/* Focus visible pour accessibilité */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid #6366f1;
+    outline-offset: 2px;
+}
+
+/* Désactiver les boutons en mode loading */
+button:disabled {
+    opacity: 0.6;
+    transform: none;
+    cursor: not-allowed;
+}
+
+@keyframes pop {
+    0% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.02); background: #e0e7ff; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.item-row {
+    animation: pop 0.2s ease;
+}
